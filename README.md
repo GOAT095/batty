@@ -4,6 +4,12 @@
 
 Batty is a lightweight, native SwiftUI menu bar and dashboard app for Apple Silicon Macs. Set a custom maximum charge limit (50%–100%) so your Mac stops charging once it hits your target and runs directly from the AC power adapter—reducing battery wear without root daemons or risky SMC writes.
 
+## Preview
+
+<p align="center">
+  <img src="assets/screenshot.png" alt="Batty Menu Bar UI" width="380" />
+</p>
+
 ## Why Batty?
 
 Leaving a MacBook plugged in at 100% all day accelerates lithium-ion battery aging, especially when the battery stays warm. macOS's built-in Charge Limit only offers 80%–100% in 5% steps and lacks hysteresis or heat protection, while older third-party charge limiters broke on macOS 27 when Apple gated legacy SMC charge-control keys.
@@ -30,8 +36,25 @@ Leaving a MacBook plugged in at 100% all day accelerates lithium-ion battery agi
 ## Installation & Build
 
 ```bash
-git clone [https://github.com/goat095/batty.git](https://github.com/goat095/batty.git)
+git clone https://github.com/goat095/batty.git
 cd batty
 ./build.sh
 cp -R build/Batty.app /Applications/
 open -n /Applications/Batty.app
+```
+
+## How It Works
+
+1. **Firmware Charge Limiting**: Batty communicates with `PowerUISmartChargeClient` (`PowerUI.framework`) to set macOS's native Manual Charge Limit (`pmset -g battlimit`). Because this is enforced by `powerd` and the system firmware, it keeps protecting your battery even during sleep.
+2. **Read-Only Hardware Telemetry**: Battery percentage, adapter wattage, system load, voltage, current, and cycle count are read from `AppleSmartBattery` via `IOKit`. Battery temperature is read directly from `AppleSMC` sensors without modifying any SMC keys.
+
+> **Tip**: Leave **System Settings → Battery → Charge Limit** untouched while Batty is running, as both control the same underlying macOS limit.
+
+## Safety & Uninstalling
+
+- Batty **never writes to SMC registers** and requires **no root privileges**.
+- To return to default macOS charging at any time, toggle **Max Charge Limit** off (or set it to `100%`) and quit Batty.
+
+## License
+
+MIT
