@@ -1,22 +1,37 @@
 # Batty
 
-Native macOS SwiftUI menu bar & dashboard app for Apple Silicon Macs to cap battery charging while plugged in and run directly from the AC power adapter once the limit is reached.
+**Keep your MacBook battery healthy while plugged in.**
+
+Batty is a lightweight, native SwiftUI menu bar and dashboard app for Apple Silicon Macs. Set a custom maximum charge limit (50%–100%) so your Mac stops charging once it hits your target and runs directly from the AC power adapter—reducing battery wear without root daemons or risky SMC writes.
+
+## Why Batty?
+
+Leaving a MacBook plugged in at 100% all day accelerates lithium-ion battery aging, especially when the battery stays warm. macOS's built-in Charge Limit only offers 80%–100% in 5% steps and lacks hysteresis or heat protection, while older third-party charge limiters broke on macOS 27 when Apple gated legacy SMC charge-control keys.
+
+**Batty** works natively on **macOS 26.4+ and macOS 27+** by driving Apple's own `PowerUISmartChargeClient` firmware limit—no root helper, no SMC writes, and full persistence even when your Mac sleeps.
 
 ## Features
 
-- **Max Charge Limit (50%–100%)**: Uses macOS's native `PowerUISmartChargeClient` (`powerd` firmware charge limit) so your Mac stops charging at your chosen percentage and draws power directly from the AC adapter — even during sleep, and compatible with macOS 27+.
-- **Sailing Mode (Hysteresis)**: Prevents micro-charging cycles by only recharging once the battery drops below your configured buffer (default `limit - 5%`).
-- **Heat Protection**: Reads AppleSMC battery temperature sensors (`TB0T`–`TB2T`, `B0AT`) and pauses charging when the battery exceeds your temperature threshold (default `38 °C`).
-- **Hold Above Limit**: If you plug in above your target limit, Batty holds the current level on AC power instead of unnecessarily draining the battery.
-- **One-Click Top Up to 100%**: Temporarily bypasses the limit for travel and automatically restores protection once 100% is reached.
-- **Live Telemetry & Dashboard**: Circular battery/limit gauge, adapter vs. system wattage (`AppleSmartBattery` `PowerTelemetryData`), battery health & cycle count, and a live power history sparkline.
+- **Custom Max Charge Limit (50%–100%)**: Slide to any percentage or pick a quick preset (`60%`, `75%`, `80%`, `90%`, `100%`).
+- **True AC Power Bypass**: Once the limit is reached, charging stops at the firmware level and your Mac runs directly off the wall adapter.
+- **Sailing Mode (Hysteresis)**: Prevents constant micro-charging by waiting until the battery naturally drops below a configurable floor (default `limit - 5%`) before charging back up.
+- **Heat Protection**: Monitors AppleSMC battery temperature sensors (`TB0T`–`TB2T`, `B0AT`) and pauses charging if the battery gets too warm (default `38 °C`).
+- **Hold Above Limit**: Plugging in above your cap? Batty holds your current charge on AC power instead of draining the battery down.
+- **One-Click Top Up to 100%**: Need full range for a trip? Click **Charge to 100% Once** and Batty automatically restores your cap as soon as it hits 100%.
+- **Live Telemetry & Dashboard**: See live battery percentage, adapter vs. system wattage, battery temperature, health %, cycle count, and a real-time power history sparkline.
+- **Native & Lightweight**: Built 100% in SwiftUI + IOKit with zero third-party dependencies. Supports Launch at Login.
 
-## Build & Run
+## Requirements
+
+- **Mac**: Apple Silicon MacBook (M1 / M2 / M3 / M4 / M5)
+- **OS**: macOS 26.4 or later (tested on macOS 27.2.1)
+- **Build Tools**: Xcode Command Line Tools (`xcode-select --install`)
+
+## Installation & Build
 
 ```bash
+git clone [https://github.com/goat095/batty.git](https://github.com/goat095/batty.git)
+cd batty
 ./build.sh
-open build/Batty.app
-```
-
-Requirements: Apple Silicon Mac, macOS 14+ (native firmware charge limit requires macOS 26.4+), Xcode Command Line Tools.
-# batty
+cp -R build/Batty.app /Applications/
+open -n /Applications/Batty.app
