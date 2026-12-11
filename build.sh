@@ -8,9 +8,14 @@ CONTENTS_DIR="$APP_BUNDLE/Contents"
 MACOS_DIR="$CONTENTS_DIR/MacOS"
 RESOURCES_DIR="$CONTENTS_DIR/Resources"
 OBJ_DIR="$BUILD_DIR/obj"
+ICONSET_DIR="$OBJ_DIR/AppIcon.iconset"
+ICNS_FILE="$ROOT_DIR/Batty/Resources/AppIcon.icns"
 
 rm -rf "$APP_BUNDLE" "$OBJ_DIR"
 mkdir -p "$MACOS_DIR" "$RESOURCES_DIR" "$OBJ_DIR"
+
+echo "Generating AppIcon.icns..."
+swift "$ROOT_DIR/scripts/generate_icon.swift" "$ICNS_FILE"
 
 SDK_PATH="$(xcrun --show-sdk-path)"
 TARGET="arm64-apple-macosx14.0"
@@ -41,6 +46,7 @@ swiftc \
     "$ROOT_DIR/Batty/Models/BatteryStatus.swift" \
     "$ROOT_DIR/Batty/Services/BatteryReader.swift" \
     "$ROOT_DIR/Batty/Services/ChargeController.swift" \
+    "$ROOT_DIR/Batty/Views/MenuBarBatteryIcon.swift" \
     "$ROOT_DIR/Batty/Views/BatteryGaugeView.swift" \
     "$ROOT_DIR/Batty/Views/MenuBarPopoverView.swift" \
     "$ROOT_DIR/Batty/Views/DashboardWindowView.swift" \
@@ -48,6 +54,7 @@ swiftc \
     -o "$MACOS_DIR/Batty"
 
 cp "$ROOT_DIR/Batty/Resources/Info.plist" "$CONTENTS_DIR/Info.plist"
+cp "$ICNS_FILE" "$RESOURCES_DIR/AppIcon.icns"
 printf 'APPL????' > "$CONTENTS_DIR/PkgInfo"
 xattr -cr "$APP_BUNDLE" 2>/dev/null || true
 
